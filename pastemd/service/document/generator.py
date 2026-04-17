@@ -173,6 +173,7 @@ class DocumentGenerator:
             reference_docx=config.get("reference_docx"),
             Keep_original_formula=config.get("Keep_original_formula", False),
             enable_latex_replacements=config.get("enable_latex_replacements", True),
+            convert_double_quotes_to_cjk=config.get("convert_double_quotes_to_cjk", False),
             custom_filters=_get_pandoc_filters(config, "md_to_docx"),
             request_headers=request_headers,
             cwd=config.get("save_dir"),
@@ -214,6 +215,7 @@ class DocumentGenerator:
             reference_docx=config.get("reference_docx"),
             Keep_original_formula=config.get("Keep_original_formula", False),
             enable_latex_replacements=config.get("enable_latex_replacements", True),
+            convert_double_quotes_to_cjk=config.get("convert_double_quotes_to_cjk", False),
             custom_filters=_get_pandoc_filters(config, "html_to_docx"),
             custom_filters_html_to_md=_get_pandoc_filters(config, "html_to_md"),
             custom_filters_md_to_docx=_get_pandoc_filters(config, "md_to_docx"),
@@ -242,6 +244,7 @@ class DocumentGenerator:
         return self._pandoc_integration.convert_html_to_markdown_text(  # type: ignore[union-attr]
             html_text,
             custom_filters=_get_pandoc_filters(config, "html_to_md"),
+            convert_double_quotes_to_cjk=config.get("convert_double_quotes_to_cjk", False),
         )
 
     def convert_markdown_to_html_text(self, md_text: str, config: dict) -> str:
@@ -256,6 +259,7 @@ class DocumentGenerator:
             md_text,
             Keep_original_formula=config.get("Keep_original_formula", True),
             enable_latex_replacements=config.get("enable_latex_replacements", True),
+            convert_double_quotes_to_cjk=config.get("convert_double_quotes_to_cjk", False),
             custom_filters=_get_pandoc_filters(config, "md_to_html"),
             cwd=config.get("save_dir"),
         )
@@ -274,6 +278,7 @@ class DocumentGenerator:
             md_text,
             Keep_original_formula=config.get("Keep_original_formula", True),
             enable_latex_replacements=config.get("enable_latex_replacements", True),
+            convert_double_quotes_to_cjk=config.get("convert_double_quotes_to_cjk", False),
             custom_filters=_get_pandoc_filters(config, "md_to_rtf"),
             request_headers=request_headers,
             cwd=config.get("save_dir"),
@@ -290,6 +295,7 @@ class DocumentGenerator:
         return self._pandoc_integration.convert_html_to_latex_text(  # type: ignore[union-attr]
             html_text,
             strip_preamble=True,
+            convert_double_quotes_to_cjk=config.get("convert_double_quotes_to_cjk", False),
             custom_filters_html_to_md=_get_pandoc_filters(config, "html_to_md"),
             custom_filters_md_to_latex=_get_pandoc_filters(config, "md_to_latex"),
         )
@@ -306,5 +312,6 @@ class DocumentGenerator:
             md_text,
             strip_preamble=True,
             enable_latex_replacements=config.get("enable_latex_replacements", True),
+            convert_double_quotes_to_cjk=config.get("convert_double_quotes_to_cjk", False),
             custom_filters=_get_pandoc_filters(config, "md_to_latex"),
         )

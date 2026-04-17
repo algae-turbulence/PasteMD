@@ -164,6 +164,8 @@
     "settings.conversion.latex_replacements_note": "(e.g., replace {\\kern 10pt} with \\qquad)",
     "settings.conversion.fix_single_dollar_block": "Auto-detect non-standard math blocks",
     "settings.conversion.fix_single_dollar_block_note": "(Convert single-line $ ... $ to $$ ... $$)",
+    "settings.conversion.convert_double_quotes_cjk": "Convert straight double quotes (\") to CJK curly quotes (\u201C \u201D)",
+    "settings.conversion.convert_double_quotes_cjk_note": "(Alternates open/close by order of appearance; code blocks and inline code are untouched)",
     "settings.conversion.pandoc_request_headers": "Pandoc request headers",
     "settings.conversion.pandoc_request_headers_enable": "Enable custom request headers (--request-header)",
     "settings.conversion.pandoc_request_headers_note": "One header per line, format: Name: Value. Useful for 403 image fetches (User-Agent/Referer).",

@@ -164,6 +164,8 @@
     "settings.conversion.latex_replacements_note": "（例：{\\kern 10pt} を \\qquad に置換）",
     "settings.conversion.fix_single_dollar_block": "非標準のブロック数式を自動検出",
     "settings.conversion.fix_single_dollar_block_note": "（単独行の $ ... $ を $$ ... $$ に変換）",
+    "settings.conversion.convert_double_quotes_cjk": "半角ダブルクォート (\") を中国語引用符 (\u201C \u201D) に変換",
+    "settings.conversion.convert_double_quotes_cjk_note": "（出現順に開き／閉じを交互に配置；コードブロックとインラインコードは変換されません）",
     "settings.conversion.pandoc_request_headers": "Pandoc request headers（リクエストヘッダー）",
     "settings.conversion.pandoc_request_headers_enable": "カスタム request headers（--request-header）を有効化",
     "settings.conversion.pandoc_request_headers_note": "1行に1ヘッダー、形式：Name: Value。画像リンクの 403（User-Agent/Referer が必要な場合など）対策。",

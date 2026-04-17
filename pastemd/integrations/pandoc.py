@@ -14,6 +14,7 @@ from ..utils.logging import log
 
 LUA_KEEP_ORIGINAL_FORMULA = resource_path("lua/keep-latex-math.lua")
 LUA_LATEX_REPLACEMENTS = resource_path("lua/latex-replacements.lua")
+LUA_CONVERT_DOUBLE_QUOTES_TO_CJK = resource_path("lua/convert-double-quotes-to-cjk.lua")
 
 
 def _log_pandoc_stderr_as_warning(stderr: Optional[bytes], *, context: str) -> None:
@@ -116,6 +117,8 @@ class PandocIntegration:
         self,
         html_text: str,
         custom_filters: Optional[List[str]] = None,
+        *,
+        convert_double_quotes_to_cjk: bool = False,
     ) -> str:
         """
         使用 Pandoc 将 HTML 转换为 Markdown。
@@ -128,6 +131,8 @@ class PandocIntegration:
             "-o", "-",          # 输出到 stdout
             "--wrap", "none",   # 不自动换行，方便你后处理
         ]
+        if convert_double_quotes_to_cjk:
+            cmd += ["--lua-filter", LUA_CONVERT_DOUBLE_QUOTES_TO_CJK]
         cmd += self._build_filter_args(custom_filters)
 
         startupinfo = None
@@ -168,11 +173,16 @@ class PandocIntegration:
         html_text: str,
         *,
         custom_filters: Optional[List[str]] = None,
+        convert_double_quotes_to_cjk: bool = False,
     ) -> str:
         """
         将 HTML 转换为 Markdown 文本（保留 $...$ 数学语法）。
         """
-        return self._convert_html_to_md(html_text, custom_filters)
+        return self._convert_html_to_md(
+            html_text,
+            custom_filters,
+            convert_double_quotes_to_cjk=convert_double_quotes_to_cjk,
+        )
 
     def convert_markdown_to_html_text(
         self,
@@ -180,6 +190,7 @@ class PandocIntegration:
         *,
         Keep_original_formula: bool = False,
         enable_latex_replacements: bool = True,
+        convert_double_quotes_to_cjk: bool = False,
         custom_filters: Optional[List[str]] = None,
         cwd: Optional[str] = None,
     ) -> str:
@@ -203,6 +214,8 @@ class PandocIntegration:
             cmd += ["--lua-filter", LUA_LATEX_REPLACEMENTS]
         if Keep_original_formula:
             cmd += ["--lua-filter", LUA_KEEP_ORIGINAL_FORMULA]
+        if convert_double_quotes_to_cjk:
+            cmd += ["--lua-filter", LUA_CONVERT_DOUBLE_QUOTES_TO_CJK]
         cmd += self._build_filter_args(custom_filters)
 
         # 确保工作目录存在且可写
@@ -240,6 +253,7 @@ class PandocIntegration:
         *,
         Keep_original_formula: bool = False,
         enable_latex_replacements: bool = True,
+        convert_double_quotes_to_cjk: bool = False,
         custom_filters: Optional[List[str]] = None,
         request_headers: Optional[List[str]] = None,
         cwd: Optional[str] = None,
@@ -258,6 +272,8 @@ class PandocIntegration:
             cmd += ["--lua-filter", LUA_LATEX_REPLACEMENTS]
         if Keep_original_formula:
             cmd += ["--lua-filter", LUA_KEEP_ORIGINAL_FORMULA]
+        if convert_double_quotes_to_cjk:
+            cmd += ["--lua-filter", LUA_CONVERT_DOUBLE_QUOTES_TO_CJK]
         cmd += self._build_filter_args(custom_filters)
         cmd = _add_request_headers(cmd, request_headers)
 
@@ -290,7 +306,7 @@ class PandocIntegration:
 
         return result.stdout
 
-    def convert_to_docx_bytes(self, md_text: str, reference_docx: Optional[str] = None, Keep_original_formula: bool = False, enable_latex_replacements: bool = True, custom_filters: Optional[List[str]] = None, request_headers: Optional[List[str]] = None, cwd: Optional[str] = None) -> bytes:
+    def convert_to_docx_bytes(self, md_text: str, reference_docx: Optional[str] = None, Keep_original_formula: bool = False, enable_latex_replacements: bool = True, convert_double_quotes_to_cjk: bool = False, custom_filters: Optional[List[str]] = None, request_headers: Optional[List[str]] = None, cwd: Optional[str] = None) -> bytes:
         """
         用 stdin 喂入 Markdown，直接把 DOCX 从 stdout 读到内存（无任何输入文件写盘）
         
@@ -316,6 +332,8 @@ class PandocIntegration:
             cmd += ["--lua-filter", LUA_LATEX_REPLACEMENTS]
         if Keep_original_formula:
             cmd += ["--lua-filter", LUA_KEEP_ORIGINAL_FORMULA]
+        if convert_double_quotes_to_cjk:
+            cmd += ["--lua-filter", LUA_CONVERT_DOUBLE_QUOTES_TO_CJK]
         # 添加自定义 Filter
         cmd += self._build_filter_args(custom_filters)
         if reference_docx:
@@ -360,6 +378,7 @@ class PandocIntegration:
         reference_docx: Optional[str] = None,
         Keep_original_formula: bool = False,
         enable_latex_replacements: bool = True,
+        convert_double_quotes_to_cjk: bool = False,
         custom_filters: Optional[List[str]] = None,
         request_headers: Optional[List[str]] = None,
         cwd: Optional[str] = None,
@@ -390,11 +409,12 @@ class PandocIntegration:
                     reference_docx=reference_docx,
                     Keep_original_formula=Keep_original_formula,
                     enable_latex_replacements=enable_latex_replacements,
+                    convert_double_quotes_to_cjk=convert_double_quotes_to_cjk,
                     custom_filters=custom_filters_md_to_docx or custom_filters,
                     request_headers=request_headers,
                     cwd=cwd,
                 )
-        
+
         cmd = [
             self.pandoc_path,
             "-f", "html+tex_math_dollars+raw_tex+tex_math_double_backslash+tex_math_single_backslash",
@@ -404,6 +424,8 @@ class PandocIntegration:
         ]
         if enable_latex_replacements:
             cmd += ["--lua-filter", LUA_LATEX_REPLACEMENTS]
+        if convert_double_quotes_to_cjk:
+            cmd += ["--lua-filter", LUA_CONVERT_DOUBLE_QUOTES_TO_CJK]
         # 添加自定义 Filter
         cmd += self._build_filter_args(custom_filters)
         if reference_docx:
@@ -497,16 +519,17 @@ class PandocIntegration:
         html_text: str,
         *,
         strip_preamble: bool = True,
+        convert_double_quotes_to_cjk: bool = False,
         custom_filters_html_to_md: Optional[List[str]] = None,
         custom_filters_md_to_latex: Optional[List[str]] = None,
     ) -> str:
         """
         Convert HTML to LaTeX text.
-        
+
         Args:
             html_text: HTML content
             strip_preamble: If True, remove document preamble for Overleaf paste
-            
+
         Returns:
             LaTeX content (body only if strip_preamble=True)
         """
@@ -516,6 +539,7 @@ class PandocIntegration:
         return self.convert_markdown_to_latex_text(
             md_text,
             strip_preamble=strip_preamble,
+            convert_double_quotes_to_cjk=convert_double_quotes_to_cjk,
             custom_filters=custom_filters_md_to_latex,
         )
 
@@ -525,17 +549,18 @@ class PandocIntegration:
         *,
         strip_preamble: bool = True,
         enable_latex_replacements: bool = True,
+        convert_double_quotes_to_cjk: bool = False,
         custom_filters: Optional[List[str]] = None,
     ) -> str:
         """
         Convert Markdown to LaTeX text.
-        
+
         Args:
             md_text: Markdown content
             strip_preamble: If True, remove document preamble for Overleaf paste
             enable_latex_replacements: Enable LaTeX syntax fixes
             custom_filters: Optional list of custom Pandoc filters
-            
+
         Returns:
             LaTeX content (body only if strip_preamble=True)
         """
@@ -548,6 +573,8 @@ class PandocIntegration:
         ]
         if enable_latex_replacements:
             cmd += ["--lua-filter", LUA_LATEX_REPLACEMENTS]
+        if convert_double_quotes_to_cjk:
+            cmd += ["--lua-filter", LUA_CONVERT_DOUBLE_QUOTES_TO_CJK]
         cmd += self._build_filter_args(custom_filters)
 
         startupinfo = None
