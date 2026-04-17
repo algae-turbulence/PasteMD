@@ -32,6 +32,11 @@ MANIFEST
 *.manifest
 *.spec
 
+# Inno Setup / packaging output
+Output/
+innosetup-installer.exe
+*.zip
+
 # Installer logs
 pip-log.txt
 pip-delete-this-directory.txt

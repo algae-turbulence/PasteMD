@@ -4,10 +4,10 @@
 #define MyAppExeName "PasteMD.exe"
 ; AppUserModelID 用于 Win11 通知归属与图标
 #define MyAUMID        "RichQAQ.PasteMD"
-; Nuitka 构建目录
-#define BuildDir       "nuitka\\main.dist"
-; 如果是 onedir，改为发行目录：例如
-; #define BuildDir     "dist\\PasteMD"
+; 构建目录（PyInstaller onedir）
+#define BuildDir       "dist\\PasteMD"
+; Nuitka 用户请改为：
+; #define BuildDir     "nuitka\\main.dist"
 
 ; ICO 源文件
 #define MyIconSrc      "assets\\icons\\logo.ico"
@@ -35,7 +35,7 @@ DefaultDirName={autopf}\{#MyAppName}
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
-Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
+Name: "chinesesimplified"; MessagesFile: "installer_lang\ChineseSimplified.isl"
 
 
 [CustomMessages]
